@@ -1,18 +1,3 @@
-function makePoster(title, year, genre, c1, c2) {
-  const safe = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="400" height="560" fill="url(#g)"/>
-    <circle cx="200" cy="215" r="105" fill="rgba(255,255,255,0.12)"/>
-    <polygon points="178,175 178,255 245,215" fill="rgba(255,255,255,0.82)"/>
-    <rect x="28" y="370" width="344" height="156" rx="16" fill="rgba(9,13,22,0.72)"/>
-    <text x="48" y="408" fill="#93c5fd" font-family="system-ui,sans-serif" font-size="16" font-weight="700">${genre.toUpperCase()} · ${year}</text>
-    <text x="48" y="452" fill="#ffffff" font-family="system-ui,sans-serif" font-size="26" font-weight="800">${safe.slice(0, 22)}</text>
-    <text x="48" y="492" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="15">OMDb Catalog Feature</text>
-  </svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
 export const CURATED_MOVIES = [
   {
     imdbID: 'tt0816692',
@@ -25,7 +10,7 @@ export const CURATED_MOVIES = [
     Actors: 'Matthew McConaughey, Anne Hathaway, Jessica Chastain',
     imdbRating: '8.7',
     Plot: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity\'s survival as Earth faces ecological collapse.',
-    Poster: makePoster('Interstellar', '2014', 'Sci-Fi', '#0f172a', '#2563eb'),
+    Poster: './posters/interstellar.jpg',
   },
   {
     imdbID: 'tt1375666',
@@ -38,7 +23,7 @@ export const CURATED_MOVIES = [
     Actors: 'Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page',
     imdbRating: '8.8',
     Plot: 'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
-    Poster: makePoster('Inception', '2010', 'Thriller', '#1e1b4b', '#7c3aed'),
+    Poster: './posters/inception.jpg',
   },
   {
     imdbID: 'tt15239678',
@@ -51,7 +36,7 @@ export const CURATED_MOVIES = [
     Actors: 'Timothée Chalamet, Zendaya, Rebecca Ferguson',
     imdbRating: '8.5',
     Plot: 'Paul Atreides unites with the Fremen while on a warpath of revenge against the conspirators who destroyed his family on Arrakis.',
-    Poster: makePoster('Dune: Part Two', '2024', 'Sci-Fi', '#7c2d12', '#f59e0b'),
+    Poster: './posters/dune2.jpg',
   },
   {
     imdbID: 'tt0468569',
@@ -64,7 +49,7 @@ export const CURATED_MOVIES = [
     Actors: 'Christian Bale, Heath Ledger, Aaron Eckhart',
     imdbRating: '9.0',
     Plot: 'When the menace known as the Joker wreaks havoc on Gotham, Batman faces one of the greatest psychological and physical tests of his ability to fight injustice.',
-    Poster: makePoster('The Dark Knight', '2008', 'Action', '#090d16', '#475569'),
+    Poster: './posters/darkknight.jpg',
   },
   {
     imdbID: 'tt6751668',
@@ -77,7 +62,7 @@ export const CURATED_MOVIES = [
     Actors: 'Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong',
     imdbRating: '8.5',
     Plot: 'Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.',
-    Poster: makePoster('Parasite', '2019', 'Thriller', '#064e3b', '#10b981'),
+    Poster: './posters/parasite.jpg',
   },
   {
     imdbID: 'tt15398776',
@@ -90,7 +75,7 @@ export const CURATED_MOVIES = [
     Actors: 'Cillian Murphy, Emily Blunt, Matt Damon',
     imdbRating: '8.3',
     Plot: 'The story of American theoretical physicist J. Robert Oppenheimer and his role in the development of the atomic bomb.',
-    Poster: makePoster('Oppenheimer', '2023', 'Biography', '#7f1d1d', '#ea580c'),
+    Poster: './posters/oppenheimer.jpg',
   },
   {
     imdbID: 'tt4633694',
@@ -103,7 +88,7 @@ export const CURATED_MOVIES = [
     Actors: 'Shameik Moore, Jake Johnson, Hailee Steinfeld',
     imdbRating: '8.4',
     Plot: 'Teen Miles Morales becomes the Spider-Man of his universe and must join with five spider-powered individuals from other dimensions.',
-    Poster: makePoster('Spider-Verse', '2018', 'Animation', '#831843', '#2563eb'),
+    Poster: './posters/spiderverse.jpg',
   },
   {
     imdbID: 'tt0133093',
@@ -116,7 +101,7 @@ export const CURATED_MOVIES = [
     Actors: 'Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss',
     imdbRating: '8.7',
     Plot: 'A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.',
-    Poster: makePoster('The Matrix', '1999', 'Sci-Fi', '#022c22', '#16a34a'),
+    Poster: './posters/matrix.jpg',
   },
   {
     imdbID: 'tt2582802',
@@ -129,7 +114,7 @@ export const CURATED_MOVIES = [
     Actors: 'Miles Teller, J.K. Simmons, Melissa Benoist',
     imdbRating: '8.5',
     Plot: 'A promising young drummer enrolls at a cut-throat music conservatory where his dreams of greatness are mentored by an abusive instructor.',
-    Poster: makePoster('Whiplash', '2014', 'Drama', '#451a03', '#d97706'),
+    Poster: './posters/whiplash.jpg',
   },
   {
     imdbID: 'tt1160419',
@@ -142,10 +127,17 @@ export const CURATED_MOVIES = [
     Actors: 'Timothée Chalamet, Rebecca Ferguson, Oscar Isaac',
     imdbRating: '8.0',
     Plot: 'A noble family becomes embroiled in a war for control over the galaxy\'s most valuable asset while its heir becomes troubled by visions of a dark future.',
-    Poster: makePoster('Dune', '2021', 'Adventure', '#78350f', '#f97316'),
+    Poster: './posters/dune1.jpg',
   },
 ];
 
 export function makeFallbackPoster(title, year) {
-  return makePoster(title, year || 'Movie', 'OMDb', '#1e293b', '#3b82f6');
+  const safe = (title || 'Film').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+    <rect width="400" height="600" fill="#1c2228"/>
+    <rect x="20" y="20" width="360" height="560" fill="none" stroke="#34404c" stroke-width="2"/>
+    <text x="40" y="290" fill="#e8e4dc" font-family="Georgia,serif" font-size="28" font-weight="700">${safe.slice(0, 20)}</text>
+    <text x="40" y="330" fill="#8fa0b0" font-family="monospace" font-size="16">${year || 'ARCHIVE'}</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

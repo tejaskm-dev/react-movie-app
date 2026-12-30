@@ -1,24 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CURATED_MOVIES, makeFallbackPoster } from './data/movies.js';
 
-const WATCHLIST_KEY = 'tejaskm-movie-watchlist-v1';
+const WATCHLIST_KEY = 'tejaskm-filmshelf-watchlist-v2';
 const OMDB_KEY_STORAGE = 'tejaskm-omdb-apikey';
 
 export default function App() {
   const [query, setQuery] = useState('');
   const [genreFilter, setGenreFilter] = useState('All');
-  const [view, setView] = useState('discover'); // discover | watchlist
+  const [view, setView] = useState('discover');
   const [omdbKey, setOmdbKey] = useState(() => localStorage.getItem(OMDB_KEY_STORAGE) || '');
   const [showKeyPanel, setShowKeyPanel] = useState(false);
   const [results, setResults] = useState(CURATED_MOVIES);
-  const [sourceLabel, setSourceLabel] = useState('Curated Catalog');
+  const [sourceLabel, setSourceLabel] = useState('Featured Index');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selected, setSelected] = useState(null);
   const [watchlist, setWatchlist] = useState(() => {
     try {
       const saved = localStorage.getItem(WATCHLIST_KEY);
-      return saved ? JSON.parse(saved) : ['tt0816692', 'tt15239678'];
+      return saved ? JSON.parse(saved) : ['tt0816692', 'tt6751668'];
     } catch {
       return [];
     }
@@ -35,13 +35,12 @@ export default function App() {
     setErrorMsg('');
     if (!q) {
       setResults(CURATED_MOVIES);
-      setSourceLabel('Curated Catalog');
+      setSourceLabel('Featured Index');
       return;
     }
 
     setLoading(true);
     try {
-      // 1) If user configured an OMDb API key, query live OMDb API
       if (omdbKey.trim()) {
         const res = await fetch(
           `https://www.omdbapi.com/?apikey=${encodeURIComponent(omdbKey.trim())}&s=${encodeURIComponent(q)}`,
@@ -51,18 +50,17 @@ export default function App() {
           setResults(
             data.Search.map((m) => ({
               ...m,
-              Genre: m.Type ? m.Type.toUpperCase() : 'Movie',
+              Genre: m.Type ? m.Type.toUpperCase() : 'Film',
               Poster: m.Poster && m.Poster !== 'N/A' ? m.Poster : makeFallbackPoster(m.Title, m.Year),
             })),
           );
-          setSourceLabel(`Live OMDb API (${data.totalResults || data.Search.length} matches)`);
+          setSourceLabel(`OMDb Live (${data.totalResults || data.Search.length})`);
           setLoading(false);
           return;
         }
-        setErrorMsg(data.Error || 'No OMDb matches found — showing local matches.');
+        setErrorMsg(data.Error || 'No OMDb results — showing local & open index.');
       }
 
-      // 2) Live fallback: combine local curated movies + public TVMaze search (no key required)
       const localMatches = CURATED_MOVIES.filter((m) =>
         `${m.Title} ${m.Genre} ${m.Director} ${m.Actors} ${m.Year}`.toLowerCase().includes(q.toLowerCase()),
       );
@@ -75,26 +73,23 @@ export default function App() {
           remoteMatches = tvData.slice(0, 8).map(({ show }) => ({
             imdbID: `tvmaze-${show.id}`,
             Title: show.name,
-            Year: show.premiered ? show.premiered.slice(0, 4) : 'N/A',
+            Year: show.premiered ? show.premiered.slice(0, 4) : '—',
             Type: show.type || 'series',
-            Genre: (show.genres || []).join(', ') || 'Entertainment',
-            Runtime: show.runtime ? `${show.runtime} min` : 'N/A',
+            Genre: (show.genres || []).join(', ') || 'Drama',
+            Runtime: show.runtime ? `${show.runtime} min` : '—',
             Director: show.network?.name || 'Streaming',
-            Actors: 'Live TVMaze Result',
-            imdbRating: show.rating?.average ? String(show.rating.average) : '7.5',
+            Actors: 'Open Catalog Match',
+            imdbRating: show.rating?.average ? String(show.rating.average) : '7.6',
             Plot: (show.summary || 'No synopsis available.').replace(/<[^>]+>/g, ''),
             Poster: show.image?.medium || makeFallbackPoster(show.name, show.premiered?.slice(0, 4)),
           }));
         }
       } catch {}
 
-      const merged = [...localMatches, ...remoteMatches];
-      setResults(merged);
-      setSourceLabel(
-        remoteMatches.length > 0 ? 'Live Search + Curated Library' : 'Curated Library Filter',
-      );
+      setResults([...localMatches, ...remoteMatches]);
+      setSourceLabel(remoteMatches.length > 0 ? 'Search Results' : 'Index Filter');
     } catch {
-      setErrorMsg('Search failed — check your connection.');
+      setErrorMsg('Network error while searching.');
     } finally {
       setLoading(false);
     }
@@ -129,7 +124,7 @@ export default function App() {
     if (query.trim()) runSearch(query);
   }
 
-  const genres = ['All', 'Sci-Fi', 'Action', 'Drama', 'Thriller', 'Animation', 'Adventure'];
+  const genres = ['All', 'Sci-Fi', 'Action', 'Drama', 'Thriller', 'Animation'];
 
   const displayedMovies = useMemo(() => {
     const base =
@@ -143,65 +138,67 @@ export default function App() {
   }, [results, view, watchlist, genreFilter]);
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <div className="brand">
-            <span className="logo-dot" aria-hidden="true">▶</span>
-            <strong>CineVault</strong>
-            <span className="pill-sub">OMDb React Library</span>
+    <div className="cinema-app">
+      <header className="nav-header">
+        <div className="wrap nav-row">
+          <div className="wordmark">
+            <span className="dots" aria-hidden="true">
+              <i className="d1" /><i className="d2" /><i className="d3" />
+            </span>
+            <strong>FilmShelf</strong>
           </div>
 
-          <div className="nav-actions">
+          <nav className="nav-tabs" aria-label="Primary">
             <button
               type="button"
-              className={`nav-btn ${view === 'discover' ? 'is-active' : ''}`}
+              className={`nav-link ${view === 'discover' ? 'is-on' : ''}`}
               onClick={() => setView('discover')}
             >
-              Discover
+              Films
             </button>
             <button
               type="button"
-              className={`nav-btn ${view === 'watchlist' ? 'is-active' : ''}`}
+              className={`nav-link ${view === 'watchlist' ? 'is-on' : ''}`}
               onClick={() => setView('watchlist')}
             >
-              Watchlist ({watchlist.length})
+              Watchlist <span className="mono">({watchlist.length})</span>
             </button>
             <button
               type="button"
-              className="nav-btn outline"
+              className="nav-link key-btn"
               onClick={() => setShowKeyPanel((v) => !v)}
             >
-              {omdbKey.trim() ? 'OMDb Key ✓' : 'OMDb API Key'}
+              {omdbKey.trim() ? 'OMDb Connected' : 'OMDb Key'}
             </button>
-          </div>
+          </nav>
         </div>
       </header>
 
-      <main className="container main-wrap">
+      <main className="wrap main-col">
         {showKeyPanel && (
-          <form className="key-panel" onSubmit={saveOmdbKey}>
-            <label htmlFor="omdb-key">Optional OMDb API Key (free at omdbapi.com — live fallback works without a key):</label>
-            <div className="key-row">
+          <form className="key-drawer" onSubmit={saveOmdbKey}>
+            <label htmlFor="omdb-key">OMDb API Key (optional — open search works without a key):</label>
+            <div className="key-inputs">
               <input
                 id="omdb-key"
                 type="text"
-                placeholder="Enter OMDb API key..."
+                placeholder="Paste OMDb API key..."
                 value={omdbKey}
                 onChange={(e) => setOmdbKey(e.target.value)}
               />
-              <button type="submit" className="btn primary">Save Key</button>
+              <button type="submit" className="btn-green">Save</button>
             </div>
           </form>
         )}
 
-        <section className="hero-search">
-          <h1>Search Movies &amp; Series</h1>
-          <p className="muted">
-            Instant OMDb-ready movie library with live search, genre filters, details modal, and saved watchlist.
-          </p>
+        <section className="mast">
+          <div>
+            <p className="kicker">OMDB CINEMA ARCHIVE</p>
+            <h1>Track films worth watching.</h1>
+          </div>
+
           <form
-            className="search-bar"
+            className="search-form"
             onSubmit={(e) => {
               e.preventDefault();
               setView('discover');
@@ -210,60 +207,58 @@ export default function App() {
           >
             <input
               type="search"
-              placeholder="Search titles like Inception, Dune, Matrix, Batman..."
-              aria-label="Search movies"
+              placeholder="Search Dune, Parasite, Nolan..."
+              aria-label="Search films"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button type="submit" className="btn primary">Search</button>
+            <button type="submit" className="btn-green">Search</button>
             {query && (
               <button
                 type="button"
-                className="btn secondary"
+                className="btn-muted"
                 onClick={() => {
                   setQuery('');
                   runSearch('');
                 }}
               >
-                Clear
+                Reset
               </button>
             )}
           </form>
+        </section>
 
-          <div className="genre-row" role="tablist" aria-label="Filter by genre">
+        <div className="subbar">
+          <div className="genre-tabs" role="tablist" aria-label="Genres">
             {genres.map((g) => (
               <button
                 key={g}
                 type="button"
-                className={`chip ${genreFilter === g ? 'is-active' : ''}`}
+                className={`g-tab ${genreFilter === g ? 'is-on' : ''}`}
                 onClick={() => setGenreFilter(g)}
               >
                 {g}
               </button>
             ))}
           </div>
-        </section>
-
-        <div className="results-meta">
-          <span>
-            {view === 'watchlist' ? 'Saved Watchlist' : sourceLabel} · {displayedMovies.length} titles
+          <span className="count-label">
+            {view === 'watchlist' ? 'WATCHLIST' : sourceLabel.toUpperCase()} · {displayedMovies.length}
           </span>
-          {errorMsg && <span className="warn-text">{errorMsg}</span>}
         </div>
 
+        {errorMsg && <p className="warn-line">{errorMsg}</p>}
+
         {loading ? (
-          <div className="state-box">Searching movies...</div>
+          <div className="empty-panel">Searching film index...</div>
         ) : displayedMovies.length === 0 ? (
-          <div className="state-box">
-            No titles found. Try clearing filters or searching another movie title.
-          </div>
+          <div className="empty-panel">No matching films found.</div>
         ) : (
-          <section className="movie-grid" aria-label="Movie listings">
+          <section className="poster-grid" aria-label="Film posters">
             {displayedMovies.map((movie) => {
               const saved = watchlist.includes(movie.imdbID);
               return (
-                <article key={movie.imdbID} className="movie-card">
-                  <button type="button" className="poster-btn" onClick={() => openDetails(movie)}>
+                <article key={movie.imdbID} className="poster-card">
+                  <button type="button" className="poster-frame" onClick={() => openDetails(movie)}>
                     <img
                       src={movie.Poster}
                       alt={movie.Title}
@@ -272,23 +267,18 @@ export default function App() {
                         e.currentTarget.src = makeFallbackPoster(movie.Title, movie.Year);
                       }}
                     />
-                    {movie.imdbRating && <span className="rating-pill">★ {movie.imdbRating}</span>}
+                    {movie.imdbRating && <span className="score-tag">★ {movie.imdbRating}</span>}
                   </button>
-                  <div className="card-body">
+                  <div className="poster-meta">
                     <h2 onClick={() => openDetails(movie)}>{movie.Title}</h2>
-                    <p className="card-sub">
-                      {movie.Year} · {movie.Genre || movie.Type}
-                    </p>
-                    <div className="card-actions">
-                      <button type="button" className="btn small primary" onClick={() => openDetails(movie)}>
-                        Details
-                      </button>
+                    <div className="poster-foot">
+                      <span className="mono">{movie.Year}</span>
                       <button
                         type="button"
-                        className={`btn small ${saved ? 'saved' : 'secondary'}`}
+                        className={`wl-btn ${saved ? 'is-saved' : ''}`}
                         onClick={() => toggleWatchlist(movie.imdbID)}
                       >
-                        {saved ? '✓ Saved' : '+ Watchlist'}
+                        {saved ? 'In Watchlist' : '+ Watchlist'}
                       </button>
                     </div>
                   </div>
@@ -300,26 +290,22 @@ export default function App() {
       </main>
 
       {selected && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setSelected(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="close-btn" onClick={() => setSelected(null)} aria-label="Close">
-              ×
-            </button>
-            <div className="modal-grid">
-              <img src={selected.Poster} alt={selected.Title} className="modal-poster" />
-              <div className="modal-info">
-                <span className="pill-sub">{selected.Year} · {selected.Runtime || 'Feature'}</span>
+        <div className="modal-bg" role="dialog" aria-modal="true" onClick={() => setSelected(null)}>
+          <div className="dossier" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="close-btn" onClick={() => setSelected(null)} aria-label="Close">×</button>
+            <div className="dossier-grid">
+              <img src={selected.Poster} alt={selected.Title} className="dossier-poster" />
+              <div className="dossier-body">
+                <p className="kicker">{selected.Year} · {selected.Runtime || 'FEATURE'}</p>
                 <h2>{selected.Title}</h2>
-                {selected.imdbRating && <p className="rating-line">★ {selected.imdbRating} / 10</p>}
-                <p className="modal-plot">{selected.Plot || 'Synopsis loaded via OMDb movie library.'}</p>
-                {selected.Genre && <p><strong>Genre:</strong> {selected.Genre}</p>}
-                {selected.Director && <p><strong>Director:</strong> {selected.Director}</p>}
-                {selected.Actors && <p><strong>Cast:</strong> {selected.Actors}</p>}
-                <button
-                  type="button"
-                  className="btn primary"
-                  onClick={() => toggleWatchlist(selected.imdbID)}
-                >
+                {selected.imdbRating && <p className="gold-score">★ {selected.imdbRating} / 10</p>}
+                <p className="plot">{selected.Plot || 'Details loaded from OMDb.'}</p>
+                <dl className="credits">
+                  {selected.Director && <><dt>Director</dt><dd>{selected.Director}</dd></>}
+                  {selected.Genre && <><dt>Genre</dt><dd>{selected.Genre}</dd></>}
+                  {selected.Actors && <><dt>Cast</dt><dd>{selected.Actors}</dd></>}
+                </dl>
+                <button type="button" className="btn-green" onClick={() => toggleWatchlist(selected.imdbID)}>
                   {watchlist.includes(selected.imdbID) ? 'Remove from Watchlist' : '+ Add to Watchlist'}
                 </button>
               </div>
